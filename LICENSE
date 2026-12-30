@@ -1,6 +1,7 @@
 MIT License
 
-Copyright (c) 2026 AS GAME
+Copyright (c) 2026 AS GAME (upstream Live Comment Overlay)
+Copyright (c) 2026 zallekun and contributors (native Rust port)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

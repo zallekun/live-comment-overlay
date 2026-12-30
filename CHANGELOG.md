@@ -1,0 +1,20 @@
+# Changelog
+
+Semua perubahan penting dicatat di file ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
+
+## [1.3.0] - 2026-12-30
+
+Rilis awal port native Rust dari live-comment-overlay v1.3.0.
+
+### Ditambahkan
+
+- Chat live TikTok, YouTube, Twitch, dan Kick hingga 6 sumber dengan status koneksi dan diagnostik per sumber.
+- Overlay desktop always-on-top (opacity, click-through, ukuran/posisi tersimpan, animasi, tray Windows).
+- Tombol cepat global `Ctrl+Shift+O` dan `Ctrl+Shift+C`.
+- Server overlay OBS lokal di `http://127.0.0.1:38457/overlay`.
+- Halaman monitor HP lewat WiFi dengan QR dan token yang bisa diganti.
+- Pengaturan kompatibel versi Electron (`settings.json`), termasuk override folder data via `LCO_DATA_DIR`.
+- Foto profil asli di daftar komentar native dengan cache tekstur dan fallback inisial.
+- Halaman Pengaturan → Pembaruan: cek versi GitHub Releases, catatan rilis, tautan halaman rilis, dan opsi cek saat aplikasi dibuka.
+- Penjaga single-instance per folder data (named mutex di Windows, `flock` di Unix).
+- Workflow GitHub Actions untuk CI (test Windows + Linux) dan rilis otomatis berbasis tag.

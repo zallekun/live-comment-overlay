@@ -1,6 +1,19 @@
-# Live Comment Overlay — port native Rust
+# Live Comment Overlay — Native Rust
 
-Port native dari [live-comment-overlay](https://github.com/MasAjie12/live-comment-overlay) (v1.3.0): chat live TikTok, YouTube, Twitch, dan Kick untuk overlay desktop, OBS Browser Source, dan halaman monitor HP. Tanpa Electron/Node; satu binary Rust.
+[![CI](https://github.com/zallekun/live-comment-overlay/actions/workflows/ci.yml/badge.svg)](https://github.com/zallekun/live-comment-overlay/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/zallekun/live-comment-overlay)](https://github.com/zallekun/live-comment-overlay/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Port native Rust dari [live-comment-overlay](https://github.com/MasAjie12/live-comment-overlay) (v1.3.0): chat live TikTok, YouTube, Twitch, dan Kick untuk overlay desktop, OBS Browser Source, dan halaman monitor HP. Tanpa Electron/Node — satu binary Rust.
+
+![Pengaturan](assets/screenshots/settings.png)
+
+## Unduh
+
+Ambil binary terbaru di [halaman Releases](https://github.com/zallekun/live-comment-overlay/releases/latest):
+
+- `live-comment-overlay-windows-x86_64.zip`
+- `live-comment-overlay-linux-x86_64.tar.gz`
 
 ## Fitur
 
@@ -9,10 +22,10 @@ Port native dari [live-comment-overlay](https://github.com/MasAjie12/live-commen
 - Tombol cepat global: `Ctrl+Shift+O` tampil/sembunyi overlay, `Ctrl+Shift+C` click-through. (Tray hanya di Windows; tombol cepat tetap jalan di OS lain.)
 - Overlay OBS lewat server lokal: `http://127.0.0.1:38457/overlay` (Browser Source).
 - Halaman monitor HP lewat WiFi: `http://<IP-LAN>:38480/?token=<token>` plus QR di Pengaturan → Pantau lewat HP. Token bisa diganti dari halaman itu.
-- Pengaturan kompatibel dengan versi Electron: `%APPDATA%\live-comment-overlay\settings.json` (Windows) atau `~/.config/live-comment-overlay/settings.json` (Linux/macOS). Override folder data dengan env `LCO_DATA_DIR`.
 - Foto profil asli di daftar komentar native (diunduh dari URL avatar, crop lingkaran 96×96; inisial jadi fallback saat memuat/gagal).
 - Halaman Pengaturan → Pembaruan: cek versi terbaru di GitHub Releases (tanpa unduh/instal otomatis), catatan rilis, tombol "Halaman rilis" ke browser, dan opsi "Periksa saat aplikasi dibuka" (cek 8 detik setelah start).
 - Satu instance saja per folder data: instance kedua di Windows menampilkan dialog info lalu keluar; di Unix memakai kunci `flock` di `<data_dir>/single-instance.lock`.
+- Pengaturan kompatibel dengan versi Electron: `%APPDATA%\live-comment-overlay\settings.json` (Windows) atau `~/.config/live-comment-overlay/settings.json` (Linux/macOS). Override folder data dengan env `LCO_DATA_DIR`.
 
 ## Build di Windows (tanpa Visual Studio/MSVC)
 
@@ -31,6 +44,8 @@ cargo build --release
 
 Hasil: `target\release\live-comment-overlay.exe`. Tutup aplikasi yang sedang jalan sebelum rebuild.
 
+Dengan Visual Studio Build Tools (MSVC) terpasang, `cargo build --release` juga jalan langsung.
+
 ## Build di Linux
 
 Dependensi sistem (Debian/Ubuntu):
@@ -48,8 +63,36 @@ cargo build --release
 cargo test
 ```
 
+## Rilis
+
+Push tag `vX.Y.Z` (mis. `v1.3.0`) untuk memicu workflow [Release](.github/workflows/release.yml): build Windows + Linux, lalu publikasi GitHub Release beserta aset binary. Workflow [CI](.github/workflows/ci.yml) menjalankan `cargo test` di Windows dan Linux untuk setiap push/PR ke `main`.
+
+## Struktur Proyek
+
+```
+src/
+  main.rs            entry point + penjaga single-instance
+  app.rs             state aplikasi, navigasi halaman, loop update
+  model.rs           tipe data komentar/sumber/platform
+  settings.rs        settings.json kompatibel Electron
+  feed.rs            agregasi komentar dari sumber
+  services/          klien TikTok, YouTube, Twitch, Kick + emoji
+  web.rs             server HTTP lokal (OBS overlay, monitor HP)
+  ui.rs / tray.rs / view_*.rs   UI native, overlay desktop, tray
+  avatars.rs         unduh + cache foto profil
+  updater.rs         cek versi GitHub Releases
+  single_instance.rs kunci satu instance (Windows mutex / Unix flock)
+assets/web/          aset overlay, monitor HP, dan OBS dari upstream
+assets/screenshots/  tangkapan layar untuk README
+.github/workflows/   CI dan release otomatis
+```
+
 ## Catatan
 
 - Pembaruan hanya berupa cek versi dan tautan ke halaman rilis GitHub; unduh dan pasang rilis baru manual (tidak ada auto-install).
 - Belum ada code signing, jadi Windows SmartScreen bisa memberi peringatan saat pertama jalan.
 - Format `settings.json` dan token URL kompatibel dengan versi Electron.
+
+## Lisensi & Kredit
+
+MIT — lihat [LICENSE](LICENSE). Proyek ini adalah port Rust dari [MasAjie12/live-comment-overlay](https://github.com/MasAjie12/live-comment-overlay) oleh AS GAME; aset web di `assets/web/` berasal dari proyek upstream.
