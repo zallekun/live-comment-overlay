@@ -1,0 +1,55 @@
+# Live Comment Overlay — port native Rust
+
+Port native dari [live-comment-overlay](https://github.com/MasAjie12/live-comment-overlay) (v1.3.0): chat live TikTok, YouTube, Twitch, dan Kick untuk overlay desktop, OBS Browser Source, dan halaman monitor HP. Tanpa Electron/Node; satu binary Rust.
+
+## Fitur
+
+- Hingga 6 sumber komentar (TikTok, YouTube, Twitch, Kick) dengan status koneksi dan diagnostik per sumber.
+- Overlay desktop always-on-top: opacity, click-through, ukuran & posisi tersimpan, tearing/animasi, ikon tray (Windows).
+- Tombol cepat global: `Ctrl+Shift+O` tampil/sembunyi overlay, `Ctrl+Shift+C` click-through. (Tray hanya di Windows; tombol cepat tetap jalan di OS lain.)
+- Overlay OBS lewat server lokal: `http://127.0.0.1:38457/overlay` (Browser Source).
+- Halaman monitor HP lewat WiFi: `http://<IP-LAN>:38480/?token=<token>` plus QR di Pengaturan → Pantau lewat HP. Token bisa diganti dari halaman itu.
+- Pengaturan kompatibel dengan versi Electron: `%APPDATA%\live-comment-overlay\settings.json` (Windows) atau `~/.config/live-comment-overlay/settings.json` (Linux/macOS). Override folder data dengan env `LCO_DATA_DIR`.
+- Foto profil asli di daftar komentar native (diunduh dari URL avatar, crop lingkaran 96×96; inisial jadi fallback saat memuat/gagal).
+- Halaman Pengaturan → Pembaruan: cek versi terbaru di GitHub Releases (tanpa unduh/instal otomatis), catatan rilis, tombol "Halaman rilis" ke browser, dan opsi "Periksa saat aplikasi dibuka" (cek 8 detik setelah start).
+- Satu instance saja per folder data: instance kedua di Windows menampilkan dialog info lalu keluar; di Unix memakai kunci `flock` di `<data_dir>/single-instance.lock`.
+
+## Build di Windows (tanpa Visual Studio/MSVC)
+
+Butuh toolchain GNU: `rustup default stable-x86_64-pc-windows-gnu` dan MinGW-w64 (MSYS2) untuk `dlltool.exe`/`as.exe` serta DLL-nya. Salin dari `msys64\ucrt64\bin` (atau `mingw64\bin`) ke:
+
+```
+%USERPROFILE%\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained
+```
+
+file `dlltool.exe`, `as.exe`, `libiconv-2.dll`, `libintl-8.dll` (dan DLL dependensi lain yang diminta). Lalu build:
+
+```powershell
+$env:Path = "$env:USERPROFILE\.cargo\bin;$env:USERPROFILE\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained;$env:Path"
+cargo build --release
+```
+
+Hasil: `target\release\live-comment-overlay.exe`. Tutup aplikasi yang sedang jalan sebelum rebuild.
+
+## Build di Linux
+
+Dependensi sistem (Debian/Ubuntu):
+
+```bash
+sudo apt install build-essential pkg-config libssl-dev libx11-dev libxcb1-dev libxkbcommon-dev libwayland-dev libgtk-3-dev libayatana-appindicator3-dev
+cargo build --release
+```
+
+(Tray di Linux butuh appindicator; tanpa itu overlay dan tombol cepat tetap jalan. Paket nama bisa beda per distro.)
+
+## Test
+
+```bash
+cargo test
+```
+
+## Catatan
+
+- Pembaruan hanya berupa cek versi dan tautan ke halaman rilis GitHub; unduh dan pasang rilis baru manual (tidak ada auto-install).
+- Belum ada code signing, jadi Windows SmartScreen bisa memberi peringatan saat pertama jalan.
+- Format `settings.json` dan token URL kompatibel dengan versi Electron.
