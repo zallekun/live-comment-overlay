@@ -2,6 +2,13 @@
 
 Semua perubahan penting dicatat di file ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.3.3] - 2026-12-30
+
+### Diperbaiki
+
+- Emote TikTok dengan kode baru (set Rocky/Rosie/Jollie/Sage, mis. `[rockyproud]`) dan alias emoji lama kini dikonversi ke emoji Unicode, bukan tampil sebagai teks kode.
+- Jumlah penonton TikTok diambil dari `room/info` saat tersambung lalu diperbarui tiap 15 detik, sehingga tetap tampil walau TikTok tidak mengirim event `RoomUserSeq`.
+
 ## [1.3.2] - 2026-12-30
 
 ### Diperbaiki

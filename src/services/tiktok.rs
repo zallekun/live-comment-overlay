@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::Duration;
 
 use piratetok_live_rs::errors::TikTokLiveError;
+use piratetok_live_rs::http::api::{fetch_room_info, FetchParams};
 use piratetok_live_rs::structs::events::TikTokLiveEvent;
 use piratetok_live_rs::structs::proto::gift_types::GiftDetails;
 use piratetok_live_rs::structs::proto::messages::{
@@ -32,6 +33,8 @@ const MAX_RETRY_DELAY_MS: u64 = 60_000;
 const MAX_OFFLINE_HITS: u32 = 8;
 const OFFLINE_RETRY_MS: u64 = 15_000;
 const GIFT_CACHE_CAP: usize = 2000;
+/// Room info refresh period for viewer/like counts (TikTok often skips `RoomUserSeq` events).
+const VIEWER_POLL_SECS: u64 = 15;
 /// ControlAction.STREAM_SUSPENDED: the stream stopped temporarily, it is not over.
 const STREAM_SUSPENDED: i32 = 4;
 /// ControlAction.STREAM_ENDED.
@@ -299,6 +302,30 @@ impl State {
         self.stats_dirty = true;
     }
 
+    /// Apply a snapshot from `room/info` (fallback when live events do not carry counts).
+    fn apply_room_info(&mut self, viewers: i64, total: i64, likes: i64) {
+        let mut changed = false;
+        if viewers > 0 && viewers != self.stats.viewers {
+            self.stats.viewers = viewers;
+            changed = true;
+        }
+        if viewers > self.stats.total_viewers {
+            self.stats.total_viewers = viewers;
+            changed = true;
+        }
+        if total > self.stats.total_viewers {
+            self.stats.total_viewers = total;
+            changed = true;
+        }
+        if likes > self.stats.likes {
+            self.stats.likes = likes;
+            changed = true;
+        }
+        if changed {
+            self.stats_dirty = true;
+        }
+    }
+
     fn push_chat(&mut self, u: Option<&UserIdentity>, raw: &str, emotes: &[EmoteData]) {
         self.chat_received += 1;
         let built = build_chat(raw, emotes);
@@ -554,6 +581,12 @@ enum LoopEnd {
     Drop(String),
 }
 
+struct ViewerUpdate {
+    viewers: i64,
+    total: i64,
+    likes: i64,
+}
+
 pub async fn run(env: Env, source: String, input: String) {
     let platform = Platform::Tiktok;
     if input.trim().is_empty() {
@@ -599,13 +632,32 @@ pub async fn run(env: Env, source: String, input: String) {
 
             let mut flush_tick = tokio::time::interval(Duration::from_millis(250));
             flush_tick.tick().await;
+            let (poll_tx, mut poll_rx) = tokio::sync::mpsc::channel::<ViewerUpdate>(8);
+            let mut poller: Option<tokio::task::JoinHandle<()>> = None;
             let end: LoopEnd = loop {
                 tokio::select! {
                     _ = flush_tick.tick() => st.flush(&env, &source),
+                    Some(upd) = poll_rx.recv() => st.apply_room_info(upd.viewers, upd.total, upd.likes),
                     ev = stream.next_event() => {
                         match ev {
                             Ok(TikTokLiveEvent::Connected { room_id }) => {
-                                st.room_id = room_id;
+                                st.room_id = room_id.clone();
+                                // Seed + refresh viewer counts from room info: RoomUserSeq is not always sent.
+                                if poller.is_none() && !room_id.is_empty() {
+                                    let tx = poll_tx.clone();
+                                    poller = Some(tokio::spawn(async move {
+                                        loop {
+                                            let params = FetchParams { timeout: Duration::from_secs(8), ..Default::default() };
+                                            if let Ok(info) = fetch_room_info(&room_id, params).await {
+                                                let upd = ViewerUpdate { viewers: info.viewers, total: info.total_viewers, likes: info.likes };
+                                                if tx.try_send(upd).is_err() && tx.is_closed() {
+                                                    break;
+                                                }
+                                            }
+                                            tokio::time::sleep(Duration::from_secs(VIEWER_POLL_SECS)).await;
+                                        }
+                                    }));
+                                }
                             }
                             Ok(TikTokLiveEvent::Chat(m)) => {
                                 if st.is_dup(common_id(&m.common)) {
@@ -660,6 +712,9 @@ pub async fn run(env: Env, source: String, input: String) {
                     }
                 }
             };
+            if let Some(h) = poller.take() {
+                h.abort();
+            }
             st.flush(&env, &source);
             drop(stream);
 
@@ -1032,6 +1087,19 @@ mod tests {
         st.on_room_user_seq(&ruseq);
         assert_eq!(st.stats.viewers, 340);
         assert_eq!(st.stats.total_viewers, 900);
+
+        // Room-info snapshot fills stats when no viewer event arrives and never lowers totals.
+        let mut snap = State::new();
+        snap.apply_room_info(77, 150, 1234);
+        assert_eq!((snap.stats.viewers, snap.stats.total_viewers, snap.stats.likes), (77, 150, 1234));
+        assert!(snap.stats_dirty);
+        snap.stats_dirty = false;
+        snap.apply_room_info(90, 120, 1000);
+        assert_eq!((snap.stats.viewers, snap.stats.total_viewers, snap.stats.likes), (90, 150, 1234));
+        assert!(snap.stats_dirty);
+        snap.stats_dirty = false;
+        snap.apply_room_info(0, 0, 0);
+        assert!(!snap.stats_dirty);
 
         let like = WebcastLikeMessage {
             total_like_count: 50_000,

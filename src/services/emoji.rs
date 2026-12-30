@@ -29,6 +29,57 @@ pub const TIKTOK_EMOJI: &[(&str, &str)] = &[
     ("cry", "😢"),
     ("weep", "😭"),
     ("angry", "😠"),
+    // Aliases and newer official codes (e.g. the Rocky/Rosie/Jollie/Sage sets).
+    ("joyful", "😄"),
+    ("blink", "😉"),
+    ("tears", "😭"),
+    ("awkward", "😬"),
+    ("lovely", "🥰"),
+    ("nap", "😴"),
+    ("skull", "💀"),
+    ("loveface", "😍"),
+    ("hearteyes", "😍"),
+    ("wow", "😮"),
+    ("rage", "😡"),
+    ("shout", "😤"),
+    ("thinking", "🤔"),
+    ("slap", "🤚"),
+    ("smileface", "😊"),
+    ("stun", "😲"),
+    ("astonish", "😲"),
+    ("evil", "😈"),
+    ("disdain", "😒"),
+    ("excited", "🤩"),
+    ("greedy", "🤑"),
+    ("hehe", "😁"),
+    ("facewithrollingeyes", "🙄"),
+    ("doge", "🐶"),
+    ("dog", "🐶"),
+    ("clown", "🤡"),
+    ("lmao", "😂"),
+    ("cat", "🐱"),
+    ("facepalm", "🤦"),
+    ("smirk", "😏"),
+    ("rose", "🌹"),
+    ("sick", "🤒"),
+    ("scared", "😨"),
+    ("hug", "🤗"),
+    ("rockyserious", "😐"),
+    ("rockyloveit", "😍"),
+    ("rockyproud", "😏"),
+    ("rockycool", "😎"),
+    ("rosiedislike", "😒"),
+    ("rosiekisskiss", "😘"),
+    ("rosieawkward", "😬"),
+    ("rosiecute", "🥰"),
+    ("jolliekissingface", "😗"),
+    ("jolliewow", "😮"),
+    ("jolliesatisfied", "😌"),
+    ("jolliespeechless", "😶"),
+    ("sagethink", "🤔"),
+    ("sagefulfilled", "😌"),
+    ("sageclever", "🧐"),
+    ("sagemoney", "🤑"),
 ];
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -110,5 +161,13 @@ mod tests {
         let r = convert_tiktok_emoji("[a] [smile face] [] [smile]");
         assert_eq!(r.text, "[a] [smile face] [] 🙂");
         assert_eq!(r.codes, 1);
+    }
+
+    #[test]
+    fn newer_codes_convert() {
+        let r = convert_tiktok_emoji("[rockyproud] [sagethink] [blink] [unknowncode]");
+        assert_eq!(r.text, "😏 🤔 😉 [unknowncode]");
+        assert_eq!(r.converted, 3);
+        assert_eq!(r.unknown, vec!["unknowncode"]);
     }
 }
