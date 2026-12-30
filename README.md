@@ -6,7 +6,21 @@
 
 Port native Rust dari [live-comment-overlay](https://github.com/MasAjie12/live-comment-overlay) (v1.3.0): chat live TikTok, YouTube, Twitch, dan Kick untuk overlay desktop, OBS Browser Source, dan halaman monitor HP. Tanpa Electron/Node — satu binary Rust.
 
-![Pengaturan](assets/screenshots/settings.png)
+![Preview Live Comment Overlay](assets/screenshots/preview-hero.png)
+
+## Tangkapan Layar
+
+| Tampilan utama | Pengaturan |
+| --- | --- |
+| ![Tampilan utama](assets/screenshots/main.png) | ![Pengaturan](assets/screenshots/settings.png) |
+
+| Overlay OBS | Pantau lewat HP |
+| --- | --- |
+| ![Overlay OBS](assets/screenshots/overlay-obs.png) | ![Pantau lewat HP](assets/screenshots/pantau-hp.png) |
+
+| Pembaruan |
+| --- |
+| ![Pembaruan](assets/screenshots/pembaruan.png) |
 
 ## Unduh
 
