@@ -31,8 +31,14 @@ Port native Rust dari [live-comment-overlay](https://github.com/MasAjie12/live-c
 
 Ambil binary terbaru di [halaman Releases](https://github.com/zallekun/live-comment-overlay/releases/latest):
 
-- `live-comment-overlay-windows-x86_64.zip`
-- `live-comment-overlay-linux-x86_64.tar.gz`
+- Windows: `live-comment-overlay-windows-x86_64-setup.exe` (installer per-user, tanpa admin) atau `live-comment-overlay-windows-x86_64.zip` (portable).
+- Linux: `live-comment-overlay-linux-amd64.deb` (Debian/Ubuntu, terpasang di menu aplikasi) atau `live-comment-overlay-linux-x86_64.tar.gz` (portable).
+
+Pasang `.deb`:
+
+```bash
+sudo apt install ./live-comment-overlay-linux-amd64.deb
+```
 
 ## Fitur
 
@@ -84,7 +90,7 @@ cargo test
 
 ## Rilis
 
-Push tag `vX.Y.Z` (mis. `v1.3.0`) untuk memicu workflow [Release](.github/workflows/release.yml): build Windows + Linux, lalu publikasi GitHub Release beserta aset binary. Workflow [CI](.github/workflows/ci.yml) menjalankan `cargo test` di Windows dan Linux untuk setiap push/PR ke `main`.
+Push tag `vX.Y.Z` (mis. `v1.3.1`) untuk memicu workflow [Release](.github/workflows/release.yml): build Windows + Linux, paket portable, installer Windows (Inno Setup), paket `.deb`, lalu publikasi GitHub Release beserta asetnya. Workflow [CI](.github/workflows/ci.yml) menjalankan `cargo test` di Windows dan Linux untuk setiap push/PR ke `main`.
 
 ## Struktur Proyek
 
@@ -103,6 +109,8 @@ src/
   single_instance.rs kunci satu instance (Windows mutex / Unix flock)
 assets/web/          aset overlay, monitor HP, dan OBS dari upstream
 assets/screenshots/  tangkapan layar untuk README
+installer/           skrip installer Windows (Inno Setup)
+packaging/linux/     desktop entry untuk paket .deb
 .github/workflows/   CI dan release otomatis
 ```
 

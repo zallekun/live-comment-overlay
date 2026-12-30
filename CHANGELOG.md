@@ -2,6 +2,18 @@
 
 Semua perubahan penting dicatat di file ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.3.1] - 2026-12-30
+
+### Ditambahkan
+
+- Installer Windows (`live-comment-overlay-windows-x86_64-setup.exe`, Inno Setup, per-user tanpa admin, shortcut Start Menu/Desktop, uninstaller).
+- Paket Debian/Ubuntu (`live-comment-overlay_<versi>_amd64.deb`) dengan desktop entry dan ikon.
+- Ikon aplikasi baru (`assets/icon.png`, `assets/icon.ico`) dan tangkapan layar/preview di README.
+
+### Diubah
+
+- Build rilis Linux dijalankan di Ubuntu 22.04 agar kompatibel dengan distro dengan glibc lebih lama.
+
 ## [1.3.0] - 2026-12-30
 
 Rilis awal port native Rust dari live-comment-overlay v1.3.0.

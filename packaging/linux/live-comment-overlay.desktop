@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Live Comment Overlay
+Comment=Chat live TikTok, YouTube, Twitch, Kick untuk overlay desktop, OBS, dan monitor HP
+Exec=live-comment-overlay
+Icon=live-comment-overlay
+Terminal=false
+Categories=AudioVideo;Video;Utility;
+StartupWMClass=live-comment-overlay

@@ -17,7 +17,7 @@ jobs:
         include:
           - os: windows-latest
             archive: live-comment-overlay-windows-x86_64.zip
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             archive: live-comment-overlay-linux-x86_64.tar.gz
     steps:
       - uses: actions/checkout@v4
@@ -34,19 +34,70 @@ jobs:
 
       - run: cargo build --release --locked
 
-      - name: Package (Windows)
+      - name: Package portable (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: Compress-Archive -Path target/release/live-comment-overlay.exe -DestinationPath ${{ matrix.archive }}
 
-      - name: Package (Linux)
+      - name: Build installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$ver installer\live-comment-overlay.iss
+
+      - name: Package portable (Linux)
         if: runner.os == 'Linux'
         run: tar -czf ${{ matrix.archive }} -C target/release live-comment-overlay
 
-      - uses: actions/upload-artifact@v4
+      - name: Build .deb (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -e
+          ver="${GITHUB_REF_NAME#v}"
+          pkg="dist/live-comment-overlay_${ver}_amd64"
+          mkdir -p "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/share/applications" "$pkg/usr/share/icons/hicolor/256x256/apps" "$pkg/usr/share/doc/live-comment-overlay"
+          install -m755 target/release/live-comment-overlay "$pkg/usr/bin/live-comment-overlay"
+          install -m644 assets/icon.png "$pkg/usr/share/icons/hicolor/256x256/apps/live-comment-overlay.png"
+          install -m644 packaging/linux/live-comment-overlay.desktop "$pkg/usr/share/applications/live-comment-overlay.desktop"
+          install -m644 README.md LICENSE "$pkg/usr/share/doc/live-comment-overlay/"
+          size=$(du -sk "$pkg/usr" | cut -f1)
+          cat > "$pkg/DEBIAN/control" <<EOF
+          Package: live-comment-overlay
+          Version: ${ver}
+          Section: video
+          Priority: optional
+          Architecture: amd64
+          Installed-Size: ${size}
+          Depends: libc6, libgcc-s1, libssl3, libgtk-3-0, libayatana-appindicator3-1, libx11-6, libxcursor1, libxi6, libxrandr2, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libwayland-egl1, libegl1, libgl1
+          Maintainer: zallekun <https://github.com/zallekun>
+          Description: Live chat overlay (TikTok, YouTube, Twitch, Kick) in native Rust
+           Port native Rust dari live-comment-overlay: overlay desktop, OBS Browser
+           Source, dan monitor HP tanpa Electron/Node.
+          Homepage: https://github.com/zallekun/live-comment-overlay
+          EOF
+          dpkg-deb --build --root-owner-group "$pkg"
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.archive }}
           path: ${{ matrix.archive }}
+
+      - name: Upload installer artifact (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-comment-overlay-windows-x86_64-setup.exe
+          path: dist/live-comment-overlay-windows-x86_64-setup.exe
+
+      - name: Upload .deb artifact (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-comment-overlay-linux-amd64.deb
+          path: dist/*.deb
 
   release:
     name: Publish GitHub Release
