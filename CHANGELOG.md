@@ -2,6 +2,13 @@
 
 Semua perubahan penting dicatat di file ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.3.2] - 2026-12-30
+
+### Diperbaiki
+
+- Ikon exe Windows di-embed lewat `build.rs` (`winresource` + `assets/icon.ico`) sehingga shortcut Start Menu/Desktop dan file exe menampilkan ikon aplikasi.
+- Paket `.deb` menjalankan `gtk-update-icon-cache` dan `update-desktop-database` saat dipasang agar ikon langsung muncul di menu aplikasi.
+
 ## [1.3.1] - 2026-12-30
 
 ### Ditambahkan

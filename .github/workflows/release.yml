@@ -77,6 +77,17 @@ jobs:
            Source, dan monitor HP tanpa Electron/Node.
           Homepage: https://github.com/zallekun/live-comment-overlay
           EOF
+          cat > "$pkg/DEBIAN/postinst" <<'EOF'
+          #!/bin/sh
+          set -e
+          if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
+          fi
+          if command -v update-desktop-database >/dev/null 2>&1; then
+            update-desktop-database -q /usr/share/applications || true
+          fi
+          EOF
+          chmod 755 "$pkg/DEBIAN/postinst"
           dpkg-deb --build --root-owner-group "$pkg"
 
       - name: Upload portable artifact
