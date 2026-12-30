@@ -1,4 +1,9 @@
-# Live Comment Overlay — Native Rust
+<p align="center">
+  <img src="assets/icon.png" alt="Ikon Live Comment Overlay" width="128" height="128">
+</p>
+
+<h1 align="center">Live Comment Overlay</h1>
+<p align="center"><em>Native Rust — tanpa Electron/Node</em></p>
 
 [![CI](https://github.com/zallekun/live-comment-overlay/actions/workflows/ci.yml/badge.svg)](https://github.com/zallekun/live-comment-overlay/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zallekun/live-comment-overlay)](https://github.com/zallekun/live-comment-overlay/releases/latest)
