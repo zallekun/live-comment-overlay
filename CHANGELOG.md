@@ -2,6 +2,16 @@
 
 Semua perubahan penting dicatat di file ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan proyek ini memakai [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.3.4] - 2026-12-31
+
+### Ditambahkan
+
+- Pembaruan dalam aplikasi di Pengaturan → Pembaruan: tombol "Perbarui sekarang" mengunduh aset rilis sesuai OS dengan progres, memasangnya (installer senyap di Windows; `.deb` via `pkexec` atau ganti binary portable di Linux), lalu menjalankan ulang aplikasi.
+
+### Diperbaiki
+
+- Pemeriksaan pembaruan kini memakai repo rilis `zallekun/live-comment-overlay` (sebelumnya masih menunjuk repo upstream).
+
 ## [1.3.3] - 2026-12-30
 
 ### Diperbaiki

@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.3.3"
+  #define AppVersion "1.3.4"
 #endif
 
 [Setup]
@@ -46,7 +46,7 @@ Name: "{group}\Uninstall Live Comment Overlay"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Live Comment Overlay"; Filename: "{app}\live-comment-overlay.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\live-comment-overlay.exe"; Description: "Jalankan Live Comment Overlay"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\live-comment-overlay.exe"; Description: "Jalankan Live Comment Overlay"; Flags: nowait postinstall
 
 [Code]
 function PrepareToInstall(var NeedsRestart: Boolean): String;

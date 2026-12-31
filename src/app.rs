@@ -890,6 +890,11 @@ impl eframe::App for App {
         }
         self.drain_events(ctx);
         self.updater.poll();
+        if self.updater.state().status == crate::updater::UpdateStatus::Restarting {
+            self.quit = true;
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+            return;
+        }
 
         let now = Instant::now();
         if self.update_auto_at.is_some_and(|at| now >= at) {

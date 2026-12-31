@@ -16,7 +16,7 @@ use crate::ui::{self, Btn, Icon};
 pub const URL_TIKTOK: &str = "https://www.tiktok.com/@masajie12";
 pub const URL_DISCORD: &str = "https://discord.gg/E6PY8bBGnT";
 pub const URL_DONATE: &str = "https://sociabuzz.com/masaji12/tribe";
-pub const URL_RELEASES: &str = "https://github.com/MasAjie12/live-comment-overlay/releases";
+pub const URL_RELEASES: &str = "https://github.com/zallekun/live-comment-overlay/releases";
 pub const URL_EULER: &str = "https://www.eulerstream.com";
 
 /* ------------------------------------------------------------------ */
@@ -627,7 +627,9 @@ impl App {
         let st = self.updater.state().clone();
         let s = self.settings.clone();
         let mut check = false;
+        let mut install = false;
         let mut open_releases = false;
+        let busy = matches!(st.status, UpdateStatus::Downloading | UpdateStatus::Installing | UpdateStatus::Restarting);
 
         group_with(ui, Some("Versi terpasang"), None, |ui| {
             kv_row(ui, "Versi terpasang", st.current);
@@ -655,8 +657,20 @@ impl App {
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if ui::btn(ui, "Periksa pembaruan", Btn::Primary, st.status != UpdateStatus::Checking).clicked() {
+                if ui::btn(ui, "Periksa pembaruan", Btn::Primary, st.status != UpdateStatus::Checking && !busy).clicked() {
                     check = true;
+                }
+                if st.status == UpdateStatus::Available {
+                    if ui::btn(ui, "Perbarui sekarang", Btn::Primary, true).clicked() {
+                        install = true;
+                    }
+                } else if busy {
+                    let label = match st.status {
+                        UpdateStatus::Downloading => "Mengunduh…",
+                        UpdateStatus::Installing => "Memasang…",
+                        _ => "Menjalankan ulang…",
+                    };
+                    ui::btn(ui, label, Btn::Primary, false);
                 }
                 if ui::btn(ui, "Halaman rilis", Btn::Soft, true).clicked() {
                     open_releases = true;
@@ -683,7 +697,7 @@ impl App {
             if let Some(v) = ui::toggle_row(
                 ui,
                 "Periksa saat aplikasi dibuka",
-                Some("Hanya memeriksa; pemasangan tetap manual lewat halaman rilis."),
+                Some("Hanya memeriksa; pasang lewat tombol Perbarui sekarang di halaman ini."),
                 s.auto_check_update,
                 "auto-check-update",
             ) {
@@ -695,6 +709,9 @@ impl App {
         }
         if check {
             self.updater.check(ctx);
+        }
+        if install {
+            self.updater.install(ctx);
         }
         if open_releases {
             ctx.open_url(OpenUrl::new_tab(URL_RELEASES));

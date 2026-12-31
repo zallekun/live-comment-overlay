@@ -48,7 +48,7 @@ sudo apt install ./live-comment-overlay-linux-amd64.deb
 - Overlay OBS lewat server lokal: `http://127.0.0.1:38457/overlay` (Browser Source).
 - Halaman monitor HP lewat WiFi: `http://<IP-LAN>:38480/?token=<token>` plus QR di Pengaturan → Pantau lewat HP. Token bisa diganti dari halaman itu.
 - Foto profil asli di daftar komentar native (diunduh dari URL avatar, crop lingkaran 96×96; inisial jadi fallback saat memuat/gagal).
-- Halaman Pengaturan → Pembaruan: cek versi terbaru di GitHub Releases (tanpa unduh/instal otomatis), catatan rilis, tombol "Halaman rilis" ke browser, dan opsi "Periksa saat aplikasi dibuka" (cek 8 detik setelah start).
+- Halaman Pengaturan → Pembaruan: cek versi terbaru di GitHub Releases, catatan rilis, tombol "Perbarui sekarang" (unduh + pasang + jalankan ulang otomatis), tombol "Halaman rilis" ke browser, dan opsi "Periksa saat aplikasi dibuka" (cek 8 detik setelah start).
 - Satu instance saja per folder data: instance kedua di Windows menampilkan dialog info lalu keluar; di Unix memakai kunci `flock` di `<data_dir>/single-instance.lock`.
 - Pengaturan kompatibel dengan versi Electron: `%APPDATA%\live-comment-overlay\settings.json` (Windows) atau `~/.config/live-comment-overlay/settings.json` (Linux/macOS). Override folder data dengan env `LCO_DATA_DIR`.
 
@@ -105,7 +105,7 @@ src/
   web.rs             server HTTP lokal (OBS overlay, monitor HP)
   ui.rs / tray.rs / view_*.rs   UI native, overlay desktop, tray
   avatars.rs         unduh + cache foto profil
-  updater.rs         cek versi GitHub Releases
+  updater.rs         cek versi, unduh, dan pasang pembaruan GitHub Releases
   single_instance.rs kunci satu instance (Windows mutex / Unix flock)
 assets/web/          aset overlay, monitor HP, dan OBS dari upstream
 assets/screenshots/  tangkapan layar untuk README
@@ -116,7 +116,7 @@ packaging/linux/     desktop entry untuk paket .deb
 
 ## Catatan
 
-- Pembaruan hanya berupa cek versi dan tautan ke halaman rilis GitHub; unduh dan pasang rilis baru manual (tidak ada auto-install).
+- Pembaruan tersedia langsung dari menu Pengaturan → Pembaruan ("Perbarui sekarang"): Windows mengunduh installer dan memasangnya senyap, Linux `.deb` memasang lewat `pkexec` (atau `.tar.gz` mengganti binary portable), lalu aplikasi dijalankan ulang. Bila gagal, tautan halaman rilis tetap tersedia.
 - Belum ada code signing, jadi Windows SmartScreen bisa memberi peringatan saat pertama jalan.
 - Format `settings.json` dan token URL kompatibel dengan versi Electron.
 

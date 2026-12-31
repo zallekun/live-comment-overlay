@@ -1,6 +1,6 @@
 [package]
 name = "live-comment-overlay"
-version = "1.3.3"
+version = "1.3.4"
 edition = "2021"
 description = "Native Rust port of Live Comment Overlay: live chat (TikTok, YouTube, Twitch, Kick) for desktop overlay, OBS Browser Source and mobile monitor"
 license = "MIT"
@@ -15,7 +15,7 @@ eframe = { version = "0.31.1", default-features = false, features = ["glow", "de
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
 tokio-tungstenite = { version = "0.26", features = ["native-tls"] }
 futures-util = "0.3"
-reqwest = { version = "0.12", default-features = false, features = ["json", "gzip", "native-tls", "http2"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "gzip", "native-tls", "http2", "stream"] }
 piratetok-live-rs = "0.5.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
